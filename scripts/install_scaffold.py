@@ -16,7 +16,7 @@ EXCLUDED_FILES = {
     "scaffold.json", "LICENSE", "SECURITY.md", "CONTRIBUTING.md",
     "CHANGELOG.md", ".gitattributes",
 }
-EXCLUDED_DIRS = {".git", ".github", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "tests"}
+EXCLUDED_DIRS = {".git", ".github", ".bootstrap", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "tests"}
 EXCLUDED_PATHS = {
     Path("docs/installation.md"),
     Path("docs/capabilities-and-plugins.md"),
@@ -55,7 +55,7 @@ def source_files(source: Path):
         rel = path.relative_to(source)
         if any(part in EXCLUDED_DIRS for part in rel.parts):
             continue
-        if path.name in EXCLUDED_FILES or path.suffix == ".zip" or rel in EXCLUDED_PATHS:
+        if (rel == Path("README.md") or path.name in EXCLUDED_FILES or path.suffix == ".zip" or rel in EXCLUDED_PATHS):
             continue
         # The main operating contract is installed to a dedicated path and imported from root CLAUDE.md.
         if rel == Path("CLAUDE.md"):
