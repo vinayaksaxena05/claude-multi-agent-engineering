@@ -12,7 +12,7 @@ from pathlib import Path
 VERSION = "1.1.1"
 EXCLUDED_FILES = {
     "install.ps1", "install_scaffold.py", "install_capabilities.py",
-    "scaffold-install-state.json", "README.md", "IMPLEMENTATION_PLAN.md",
+    "scaffold-install-state.json", "IMPLEMENTATION_PLAN.md",
     "scaffold.json", "LICENSE", "SECURITY.md", "CONTRIBUTING.md",
     "CHANGELOG.md", ".gitattributes",
 }
