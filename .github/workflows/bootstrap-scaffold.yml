@@ -1,5 +1,11 @@
 name: Bootstrap scaffold source
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".bootstrap/**"
+      - ".bootstrap-trigger"
+      - ".github/workflows/bootstrap-scaffold.yml"
   push:
     branches: [main]
     paths:
@@ -67,6 +73,7 @@ jobs:
                   shutil.copy2(item, destination)
 
           shutil.rmtree(bootstrap)
+          (repo / ".bootstrap-trigger").unlink(missing_ok=True)
           workflow_file = repo / ".github/workflows/bootstrap-scaffold.yml"
           workflow_file.unlink(missing_ok=True)
           print("Published scaffold files and removed temporary bootstrap payload.")
