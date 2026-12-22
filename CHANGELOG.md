@@ -1,0 +1,25 @@
+# Changelog
+
+Notable changes to the scaffold are recorded here.
+
+## [1.1.1] - 2026-12-22
+
+- Fixed idempotency of the root `CLAUDE.md` import block during repeated installs.
+- Added public-repository documentation, security policy, contribution guide, MIT license, and troubleshooting guide.
+- Added installer unit tests and GitHub Actions validation across supported Python versions.
+- Expanded installation instructions for Windows, macOS, and Linux.
+
+## [1.1.0] - 2026-12-22
+
+- Added a capability registry for the supplied plugins and skills.
+- Added optional plugin installation with scope detection and confirmation.
+- Added a repeatable Windows and Python-based project installer.
+- Added capability discovery guidance and an on-demand `/capability-check` skill.
+- Preserved project files during installation and avoided overwriting locally modified managed files.
+- Kept Agent Teams opt-in and third-party plugin installation optional.
+
+## [1.0.0]
+
+- Initial hierarchical multi-agent engineering scaffold.
+- Added 12 specialist subagent profiles and seven workflow skills.
+- Added architecture, verification, security, release, and three-tier memory workflows.
