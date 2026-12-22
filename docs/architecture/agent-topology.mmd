@@ -1,0 +1,43 @@
+flowchart TB
+    O[Orchestrator / Primary Opus Session]
+    O --> R[Researcher / Sonnet]
+    O --> A[Product Analyst / Sonnet]
+    O --> BE[Backend Engineer / Sonnet]
+    O --> FE[Frontend Engineer / Sonnet]
+    O --> TE[Testing Engineer / Sonnet]
+    O --> AE[Automation Engineer / Sonnet]
+    O --> QA[QA Engineer / Sonnet]
+    O --> V[Verifier / Sonnet]
+    O --> RJ[Release Judge / Sonnet]
+    O --> DE[Documentation Engineer / Sonnet]
+    O --> SA[Security Auditor / Sonnet]
+    O --> MC[Memory Curator / Haiku]
+    R -->|Evidence report| O
+    A -->|Product analysis| O
+    BE -->|Implementation handoff| O
+    FE -->|Implementation handoff| O
+    TE -->|Test evidence| O
+    AE -->|Automation handoff| O
+    QA -->|Defect report| O
+    V -->|Independent audit| O
+    RJ -->|Release verdict| O
+    DE -->|Verified docs| O
+    SA -->|Security report| O
+    MC -->|Memory proposals| O
+
+
+subgraph CAPABILITIES["Optional Capability Layer"]
+  PT["Ponytail: smallest-change policy"]
+  GM["EGM: design/spec review"]
+  US["Unslop: UI polish"]
+  CP["Claude Platform: Claude API docs"]
+  AS["Anthropic document/example skills"]
+  DE_SKILLS["Data engineering custom skills"]
+end
+
+PT -. "startup and subagent context" .-> O
+EGM -. "selective design challenge" .-> O
+US -. "approved visual polish" .-> FE
+CP -. "API research" .-> R
+AS -. "document tasks" .-> DE
+DE_SKILLS -. "data pipelines" .-> BE
