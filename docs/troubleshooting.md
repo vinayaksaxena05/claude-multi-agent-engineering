@@ -1,5 +1,14 @@
 # Troubleshooting
 
+## Agents or skills do not appear in Claude Desktop
+
+- Confirm you opened the project in the **Code** tab, not regular Chat or Cowork.
+- Confirm the selected folder is the project root that contains `CLAUDE.md` and `.claude/`.
+- Start a new Code session after installing or changing project instructions, agents, or skills.
+- Confirm `.claude/agents/` contains the 12 agent Markdown files and `.claude/skills/` contains the seven skill folders with `SKILL.md` files.
+- Type `/` in the prompt box to discover skills. The Orchestrator delegates to subagents when required; you do not need to create 12 parallel sessions.
+- If the files exist but discovery is stale, close and reopen the project or start another fresh Code session.
+
 ## PowerShell cannot find Python
 
 Install Python 3.10+ and ensure `python` or `py` is available on PATH. The PowerShell wrapper checks both.
@@ -24,10 +33,10 @@ The validator expects the complete scaffold, including `capabilities/registry.js
 
 ## Plugin installation skipped or failed
 
-- Confirm `claude --version` is v2.1.292 or later for shell-based marketplace installation.
+- For the CLI marketplace installer, confirm `claude --version` is v2.1.292 or later. The core GUI workflow does not require the standalone CLI.
 - Confirm `claude plugin list` runs successfully.
 - Review the exact marketplace source and account permissions.
-- Inspect `/plugin` for marketplace and plugin status.
+- In the Desktop app, inspect the Plugins/Customize area when available; in the CLI, use `/plugin` for marketplace and plugin status.
 - Install only the specific plugin needed.
 - Restart Claude Code or use `/reload-plugins` when requested.
 

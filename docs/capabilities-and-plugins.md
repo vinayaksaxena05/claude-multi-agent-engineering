@@ -14,9 +14,15 @@ Seven workflow skills are included in this scaffold:
 | `/memory-review` | Classify lessons and propose memory updates |
 | `/capability-check` | Check installed/discoverable optional capabilities |
 
+## Using the scaffold in Claude Desktop
+
+Open the target repository in Claude Desktop's **Code** tab. The Code tab uses the Claude Code engine, so the project-local `.claude/agents/`, `.claude/skills/`, and root `CLAUDE.md` configuration are shared with the CLI. Type `/` in the prompt box to discover the workflow skills. The Orchestrator delegates to custom subagents as needed; do not open one Desktop session per agent.
+
+The regular Chat and Cowork surfaces are not the target runtime for this repository's Claude Code subagents. Use Code for the project workflow. See [the Desktop GUI guide](desktop-app.md).
+
 ## Optional plugins
 
-The registry records current install identities and sources. The installer only handles marketplace entries, checks Claude Code version and existing plugin scopes, then prompts before each install.
+The registry records current install identities and sources. The optional CLI installer only handles marketplace entries, checks Claude Code version and existing plugin scopes, then prompts before each install. The core scaffold does not depend on third-party plugins. Where the Desktop app exposes Plugins/Customize controls, manage optional extensions there; otherwise use the CLI helper.
 
 | Plugin | Install ID | Marketplace source | Recommended use |
 |---|---|---|---|

@@ -1,7 +1,13 @@
 {
   "name": "claude-multi-agent-engineering",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "requires_python": "3.10+",
   "optional_claude_code_plugin_install_minimum": "2.1.292",
-  "notes": "Plugin installation is optional and prompts before each missing third-party plugin."
+  "notes": "Plugin installation is optional and prompts before each missing third-party plugin.",
+  "recommended_surface": "Claude Desktop app - Code tab",
+  "supported_surfaces": [
+    "Claude Desktop app - Code tab",
+    "Claude Code CLI"
+  ],
+  "requires_standalone_cli": false
 }

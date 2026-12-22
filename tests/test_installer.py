@@ -24,6 +24,7 @@ class InstallerTests(unittest.TestCase):
             (source / ".github" / "workflows" / "ci.yml").write_text("name: ci", encoding="utf-8")
             (source / "docs" / "architecture").mkdir(parents=True)
             (source / "docs" / "architecture" / "README.md").write_text("# Architecture", encoding="utf-8")
+            (source / "docs" / "desktop-app.md").write_text("# Desktop setup guide", encoding="utf-8")
             (source / ".claude" / "agents").mkdir(parents=True)
             (source / ".claude" / "agents" / "backend.md").write_text("---\nname: backend\n---\n", encoding="utf-8")
 
@@ -32,6 +33,7 @@ class InstallerTests(unittest.TestCase):
             self.assertIn("docs/architecture/README.md", found)
             self.assertIn(".claude/agents/backend.md", found)
             self.assertNotIn("README.md", found)
+            self.assertNotIn("docs/desktop-app.md", found)
             self.assertFalse(any(".bootstrap" in name for name in found))
             self.assertFalse(any(".github" in name for name in found))
 

@@ -1,68 +1,80 @@
 # Installation Guide
 
+This scaffold supports **Claude Desktop’s Code tab** and the Claude Code CLI. The GUI path is recommended; you do not need to install or launch the standalone CLI when using Claude Desktop’s Code tab.
+
 ## Requirements
 
-- Claude Code CLI installed and authenticated.
-- Python 3.10 or later.
-- Git recommended.
-- For Ponytail's lifecycle hooks, Node.js must be available on PATH.
-- Marketplace installation from a shell requires Claude Code v2.1.292 or later.
+- Claude Desktop installed and signed in, with access to the **Code** tab. When signing in with a claude.ai account, Claude Code requires an eligible paid plan.
+- Python 3.10+ on the computer where the installer will run.
+- Git recommended for the target project.
+- Node.js only if you choose to install Ponytail’s lifecycle hooks.
+- The standalone Claude Code CLI is optional.
 
-Check your environment:
+Claude Desktop includes Claude Code. Start the desktop app, sign in, and select **Code**. Do not use the regular **Chat** tab or Cowork for this scaffold: its project agents and workflow skills are Claude Code project configuration.
 
-```powershell
-claude --version
-python --version
-git --version
-node --version
+## Recommended: install through Claude Desktop (GUI)
+
+1. Download this repository as a ZIP from GitHub and extract it. Keep the extracted scaffold folder separate from the project that will receive it.
+2. Open Claude Desktop and select **Code**.
+3. Start a new local Code session and choose the target project folder.
+4. Paste a prompt like the following, replacing the path with the location where you extracted the scaffold:
+
+```text
+Install the Claude Multi-Agent Engineering scaffold from
+D:\\Downloads\\claude-multi-agent-engineering into the project folder
+currently open in this session.
+
+First inspect scripts/install_scaffold.py and the source/target paths.
+Run the installer with --dry-run and show me the planned changes and
+preserved conflicts. Do not install optional plugins. Do not modify the
+scaffold source folder. Wait for my approval.
+After I approve, run the same installer without --dry-run, then run
+python scripts/validate_scaffold.py from this project. Report the actual
+validation output and any conflicts.
 ```
 
-Node is only required for the Ponytail hook integration; the scaffold and local workflows do not require Node by themselves.
+5. Review the proposed changes in the app. Approve only the expected file operations. The installer preserves unknown and locally modified files.
+6. After installation, start a **fresh Code session** for the target project. Select **Opus** in the model selector for the Orchestrator and choose **Manual** permission mode while getting familiar with the workflow.
+7. Invoke `/project-kickoff` from the prompt box. Review the discovery and architecture plan. The workflow must stop for your approval before implementation.
 
-## Install on Windows
+After approving the plan, invoke `/implement`, then `/verify`, and finally `/release`. Use `/showcase` and `/memory-review` when appropriate. Skills with `disable-model-invocation: true` are intentionally user-invoked, so select them from slash commands or type their names.
 
-1. Clone this repository or download and extract its ZIP.
-2. Open PowerShell in the scaffold directory.
-3. Preview the change:
+## Discover agents and skills in the GUI
+
+- Open the repository itself as the working folder, not its parent or a different project.
+- Start a new Code session after installing or changing project-level configuration.
+- Type `/` in the prompt box to find the seven workflow skills. You can invoke `/project-kickoff`, `/implement`, `/verify`, `/release`, `/showcase`, `/memory-review`, and `/capability-check`.
+- The 12 files in `.claude/agents/` are custom subagents. The Orchestrator delegates to them when a workflow step calls for their role; they are not 12 separate sessions that must all be opened manually.
+- Keep the main session on Opus. The specialist agents use the model aliases declared in their frontmatter.
+- Review file changes through the Desktop diff view. Keep permission mode on Manual until you are comfortable with each action.
+
+## Optional: Windows installer from PowerShell
+
+The GUI route can ask Claude Code to run the same installer for you. To run it yourself instead:
 
 ```powershell
-.\install.ps1 -TargetPath "D:\Projects\my-project" -DryRun
+.\\install.ps1 -TargetPath "D:\\Projects\\my-project" -DryRun
+.\\install.ps1 -TargetPath "D:\\Projects\\my-project"
 ```
 
-4. Apply it:
-
-```powershell
-.\install.ps1 -TargetPath "D:\Projects\my-project"
-```
-
-5. Validate and open the target project:
-
-```powershell
-python "D:\Projects\my-project\scripts\validate_scaffold.py"
-Set-Location "D:\Projects\my-project"
-claude --model opus
-```
-
-## Install on macOS / Linux
-
-From the downloaded/cloned scaffold repository:
+## Optional: macOS / Linux installer from a terminal
 
 ```bash
-python3 scripts/install_scaffold.py \
-  --source "$PWD" \
-  --target "/path/to/my-project" \
+python3 scripts/install_scaffold.py \\
+  --source "$PWD" \\
+  --target "/path/to/my-project" \\
   --dry-run
 ```
 
-Review the preview, then apply:
+Review the preview, then apply without `--dry-run`:
 
 ```bash
-python3 scripts/install_scaffold.py \
-  --source "$PWD" \
+python3 scripts/install_scaffold.py \\
+  --source "$PWD" \\
   --target "/path/to/my-project"
 ```
 
-Validate and start the main Orchestrator session:
+Validate and start the CLI session only when you prefer the terminal:
 
 ```bash
 python3 /path/to/my-project/scripts/validate_scaffold.py
@@ -80,39 +92,21 @@ claude --model opus
 
 It preserves files it does not recognize and files that differ from the previously installed scaffold version. It does not replace a conflicting local file. Review the printed conflict list and merge manually.
 
-The installer does not copy the scaffold's own `README.md`, `install.ps1`, `.github/`, tests, or temporary bootstrap assets into the target project.
+The installer does not copy the scaffold's own `README.md`, `install.ps1`, `.github/`, tests, setup guides, or temporary bootstrap assets into the target project.
 
 ## Optional plugin installation
 
-Plugins are opt-in and third-party code can add skills, agents, hooks and MCP servers. Review each plugin source and the capabilities registry before installing.
+Third-party plugins are **not required** for the core agents or skills. You can manage available plugins through Claude Code's Plugins/Customize interface when your Desktop build exposes it. The repository's `scripts/install_capabilities.py` helper is a CLI-based alternative for the listed marketplace entries; it checks Claude Code version and existing plugin scopes, then prompts before each install.
 
 ```powershell
-.\install.ps1 -TargetPath "D:\Projects\my-project" -InstallPlugins -PluginScope project
+.\\install.ps1 -TargetPath "D:\\Projects\\my-project" -InstallPlugins -PluginScope project
 ```
 
-The installer prompts separately for each missing plugin. Do not use `-Yes` until you have reviewed every source and permission. Install only what the project needs; you do not need every plugin for every project.
-
-To check plugin status:
-
-```bash
-claude plugin list
-```
-
-Then open Claude Code and inspect `/plugin`, `/agents`, `/doctor`, and skill discovery. Use `/reload-plugins` or restart the session if the installation summary requests it.
-
-## Verify the installed agent and skill inventory
-
-Run:
-
-```bash
-python scripts/validate_scaffold.py
-```
-
-In Claude Code, verify the agent profiles using `/agents`. Try `/project-kickoff` to start the workflow. The Orchestrator must stop at the approval gate before coding begins.
+Review every plugin source and permission before installing. Do not use `-Yes` until you have reviewed all sources. See [plugins and skills](capabilities-and-plugins.md).
 
 ## Upgrade an existing scaffold
 
-Run the new installer against the same target. Previously managed files that remain unchanged since the last install can be updated. Locally modified or unknown files are preserved and reported as conflicts. Back up the target repository before a major upgrade.
+Run the installer against the same target. Previously managed files that remain unchanged since the last install can be updated. Locally modified or unknown files are preserved and reported as conflicts. Back up the target repository before a major upgrade.
 
 ## Removal
 
