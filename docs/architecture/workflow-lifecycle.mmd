@@ -1,0 +1,29 @@
+flowchart TD
+    U[User request] --> O[Orchestrator: Opus]
+    O --> I[Intake and project brief]
+    I --> R[Researcher: Sonnet]
+    I --> A[Product Analyst: Sonnet]
+    R --> O
+    A --> O
+    O --> G{GO / PIVOT / NO-GO}
+    H -->|GO| D[Architecture, ADRs, contracts, task plan]
+    H -->|PIVOT / NO-GO| U
+    D --> G{User approves plan?}
+    G -->|No| U
+    G -->|Yes| C[Bounded implementation]
+    C --> V[Independent Verifier]
+    V -->|Findings| F[Targeted fixes: max 2 cycles]
+    F --> V
+    V -->|PASS| L[Release candidate freeze]
+    L --> J[Release Judge]
+    L --> S[Security Auditor]
+    L --> DOC[Documentation Engineer]
+    J --> Q{Release gates pass?}
+    S --> Q
+    DOC --> Q
+    Q -->|No| F
+    Q -->|Yes| O2[Orchestrator sign-off]
+    O2 --> SH[Architecture showcase]
+    O2 --> M[Memory Curator: Haiku]
+    SH --> DONE[Release package]
+    M --> DONE
