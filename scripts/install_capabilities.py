@@ -48,7 +48,7 @@ def plugin_scopes(listing: str, plugin_id: str) -> set[str]:
 def confirm(prompt: str, assume_yes: bool) -> bool:
     if assume_yes:
         return True
-    if not sys.stdin.isatth():
+    if not sys.stdin.isatty():
         print(f"SKIP (non-interactive; use --yes to opt in): {prompt}")
         return False
     try:
