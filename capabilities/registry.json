@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "scaffold_version": "1.1.1",
+  "model_routing": {
+    "orchestrator": "opus",
+    "engineering": "sonnet",
+    "routine_classification": "haiku",
+    "note": "Model aliases are resolved by Claude Code; verify plan and model availability at runtime."
+  },
+  "plugins": [
+    {
+      "id": "ponytail@ponytail",
+      "display_name": "Ponytail",
+      "plugin_name": "ponytail",
+      "marketplace_source": "DietrichGebert/ponytail",
+      "install_strategy": "marketplace",
+      "trust": "Third-party plugin with lifecycle hooks; inspect source and review hook permissions before enabling.",
+      "notes": "The project's install guide specifies adding the marketplace and then installing ponytail in two separate prompts. Node.js must be on PATH for its lifecycle hooks."
+    },
+    {
+      "id": "unslop@heydamir",
+      "display_name": "Unslop",
+      "plugin_name": "unslop",
+      "marketplace_source": "heydamir/unslop",
+      "install_strategy": "marketplace",
+      "trust": "Third-party UI design/polish skill; inspect repository before installation.",
+      "notes": "Keep it scoped to a deliberate UI polish pass after functional acceptance."
+    },
+    {
+      "id": "egm@egm",
+      "display_name": "Elephant Goldfish Model (EGM)",
+      "plugin_name": "egm",
+      "marketplace_source": "google/elephant-goldfish-model",
+      "install_strategy": "marketplace",
+      "trust": "Third-party open-source design and review workflow; inspect repository and requested permissions.",
+      "notes": "Use selectively for large or ambiguous design work; does not replace project verification or testing."
+    },
+    {
+      "id": "document-skills@anthropic-agent-skills",
+      "display_name": "Anthropic Document Skills",
+      "plugin_name": "document-skills",
+      "marketplace_source": "anthropics/skills",
+      "install_strategy": "marketplace",
+      "trust": "Anthropic-maintained public skills repository; review plugin components and individual skill requirements.",
+      "notes": "Contains document-oriented skills; use only when the task requires those document formats."
+    },
+    {
+      "id": "example-skills@anthropic-agent-skills",
+      "display_name": "Anthropic Example Skills",
+      "plugin_name": "example-skills",
+      "marketplace_source": "anthropics/skills",
+      "install_strategy": "marketplace",
+      "trust": "Anthropic-maintained public skills repository; example/reference skills should be evaluated before production use.",
+      "notes": "Optional reference and example workflows."
+    },
+    {
+      "id": "claude-platform",
+      "display_name": "Claude Platform capability",
+      "plugin_name": null,
+      "marketplace_source": null,
+      "install_strategy": "detect_only",
+      "installable": false,
+      "trust": "First-party platform capability; availability depends on Claude Code surface, account, and runtime.",
+      "notes": "Do not install this through the marketplace CLI. Verify availability in the active Claude Code environment."
+    }
+  ],
+  "skill_inventory": [
+    {
+      "source": "DietrichGebert/ponytail",
+      "plugin_id": "ponytail@ponytail",
+      "skills": [
+        "ponytail"
+      ],
+      "status": "plugin_bundled"
+    },
+    {
+      "source": "heydamir/unslop",
+      "plugin_id": "unslop@heydamir",
+      "skills": [
+        "unslop"
+      ],
+      "status": "plugin_bundled"
+    },
+    {
+      "source": "google/elephant-goldfish-model",
+      "plugin_id": "egm@egm",
+      "skills": [
+        "EGM design and review workflows"
+      ],
+      "status": "plugin_bundled"
+    },
+    {
+      "source": "anthropics/skills",
+      "plugin_id": "document-skills@anthropic-agent-skills",
+      "skills": [
+        "document-skills"
+      ],
+      "status": "plugin_bundled"
+    },
+    {
+      "source": "anthropics/skills",
+      "plugin_id": "example-skills@anthropic-agent-skills",
+      "skills": [
+        "example-skills"
+      ],
+      "status": "plugin_bundled"
+    },
+    {
+      "source": "project-local",
+      "plugin_id": null,
+      "skills": [
+        "project-kickoff",
+        "implement",
+        "verify",
+        "release",
+        "showcase",
+        "memory-review",
+        "capability-check"
+      ],
+      "status": "included_in_scaffold"
+    },
+    {
+      "source": "user-reported/custom",
+      "plugin_id": null,
+      "skills": [
+        "data-quality",
+        "etl-review",
+        "pipeline-debug",
+        "sql-review",
+        "claude-api"
+      ],
+      "status": "discover_at_runtime",
+      "notes": "Catalogued as optional names only; do not assume present or installable until verified in the target Claude Code environment."
+    }
+  ]
+}
