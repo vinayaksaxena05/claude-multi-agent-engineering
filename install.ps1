@@ -24,7 +24,7 @@ if ($InstallPlugins) { $argsList += '--install-plugins' }
 if ($Yes) { $argsList += '--yes' }
 if ($DryRun) { $argsList += '--dry-run' }
 
-Write-Host 'Claude Multi-Agent Scaffold v1.1.1' -ForegroundColor Cyan
+Write-Host 'Claude Multi-Agent Scaffold v1.2.0' -ForegroundColor Cyan
 Write-Host "Source: $sourceRoot"
 Write-Host "Target: $TargetPath"
 if ($InstallPlugins) {

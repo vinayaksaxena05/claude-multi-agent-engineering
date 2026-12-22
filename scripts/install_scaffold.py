@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 EXCLUDED_FILES = {
     "install.ps1", "install_scaffold.py", "install_capabilities.py",
     "scaffold-install-state.json", "IMPLEMENTATION_PLAN.md",
@@ -19,6 +19,7 @@ EXCLUDED_FILES = {
 EXCLUDED_DIRS = {".git", ".github", ".bootstrap", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "tests"}
 EXCLUDED_PATHS = {
     Path("docs/installation.md"),
+    Path("docs/desktop-app.md"),
     Path("docs/capabilities-and-plugins.md"),
     Path("docs/troubleshooting.md"),
 }
@@ -188,7 +189,7 @@ def main() -> int:
                 return subprocess.run(cmd, cwd=str(target)).returncode
             return subprocess.run(cmd, cwd=str(target)).returncode
 
-    print("\nNext: start Claude Code in the target project, run /doctor, /agents, and inspect slash-command discovery.")
+    print("\nNext: open the target project in Claude Desktop > Code, start a fresh session, select Opus for the Orchestrator, and invoke /project-kickoff. The Claude Code CLI remains optional.")
     return 0
 
 if __name__ == "__main__":

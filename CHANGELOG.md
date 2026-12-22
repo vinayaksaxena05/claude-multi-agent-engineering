@@ -2,6 +2,14 @@
 
 Notable changes to the scaffold are recorded here.
 
+## [1.2.0] - 2026-12-22
+
+- Made Claude Desktop's Code tab the recommended GUI runtime while retaining CLI compatibility.
+- Added GUI-first installation, project selection, model selection, permission-mode, and workflow instructions.
+- Clarified that the scaffold's `.claude/agents`, `.claude/skills`, and `CLAUDE.md` are Claude Code project configuration.
+- Updated installer messaging and metadata to identify the Desktop Code tab as the recommended surface.
+- Documented GUI discovery and troubleshooting for project agents and skills.
+
 ## [1.1.1] - 2026-12-22
 
 - Fixed idempotency of the root `CLAUDE.md` import block during repeated installs.

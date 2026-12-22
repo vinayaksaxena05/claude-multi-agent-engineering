@@ -2,7 +2,7 @@
 
 ## Role and authority
 
-The primary Claude Code session is the **Orchestrator**. Start it with `claude --model opus`. It owns project scope, architecture decisions, task decomposition, integration decisions, and final sign-off. Specialist subagents use the model aliases in their agent definitions.
+The primary Claude Code session is the **Orchestrator**. Preferred GUI: open the repository in Claude Desktop’s **Code** tab and select **Opus** in the model selector. Terminal alternative: start the session with `claude --model opus`. The Orchestrator owns project scope, architecture decisions, task decomposition, integration decisions, and final sign-off. This scaffold targets Claude Code, not the regular Chat or Cowork surfaces. Specialist subagents use the model aliases in their agent definitions.
 
 The Orchestrator may delegate research, implementation, testing, review, security, and documentation. It must not delegate final architectural authority or final release approval.
 

@@ -3,9 +3,9 @@
 [![Validate scaffold](https://github.com/vinayaksaxena05/claude-multi-agent-engineering/actions/workflows/validate.yml/badge.svg)](https://github.com/vinayaksaxena05/claude-multi-agent-engineering/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A reusable **Claude Code** starter kit for running a disciplined, token-aware engineering workflow with one Opus Orchestrator and 12 specialist subagents. It includes project discovery, implementation, independent verification, security review, release testing, documentation, and persistent engineering memory.
+A reusable **Claude Code** starter kit designed for the **Claude Desktop app’s Code tab (GUI)** and the terminal. Run a disciplined, token-aware engineering workflow with one Opus Orchestrator and 12 specialist subagents. It includes project discovery, implementation, independent verification, security review, release testing, documentation, and persistent engineering memory.
 
-> **Status:** v1.1.1. Agent profiles, workflow skills, installer, capability registry and documentation are published. GitHub Actions validation is configured; confirm the latest run before treating the scaffold as CI-verified. Claude Code runtime behavior and marketplace plugin installation still need testing in the target environment.
+> **Status:** v1.2.0. Agent profiles, workflow skills, installer, capability registry and documentation are published. GitHub Actions validation is configured; confirm the latest run before treating the scaffold as CI-verified. Claude Code runtime behavior and marketplace plugin installation still need testing in the target environment.
 
 ## Why this exists
 
@@ -42,7 +42,7 @@ flowchart TD
     O2 --> X[Architecture showcase]
 ```
 
-The Orchestrator is the primary Claude Code session, not a worker subagent. See [system overview](docs/architecture/system-overview.md) and [editable diagrams](docs/architecture/).
+The Orchestrator is the primary Claude Code session in the Desktop app’s Code tab (or the CLI), not a worker subagent. See [system overview](docs/architecture/system-overview.md) and [editable diagrams](docs/architecture/).
 
 ## Team and model routing
 
@@ -64,27 +64,45 @@ The Orchestrator is the primary Claude Code session, not a worker subagent. See 
 
 Claude Code model aliases are used instead of hard-coded dated model identifiers. Actual model availability depends on the installed Claude Code version and account.
 
-## Quick start
+## Quick start (Claude Desktop GUI)
 
-### Windows
+The recommended surface is **Claude Desktop → Code**. The Code tab runs Claude Code locally and understands this repository’s project-level `CLAUDE.md`, custom subagents, and skills. A paid Claude plan is required when signing in with a claude.ai account.
 
-1. Clone this repository or use GitHub **Code → Download ZIP**, then extract it.
-2. Open PowerShell in the extracted folder.
-3. Preview the installation:
+1. Install [Claude Desktop](https://claude.com/download), sign in, and open the **Code** tab.
+2. Download this repository as a ZIP and extract it. Keep the extracted scaffold folder separate from the project where you want to install it.
+3. In Claude Desktop’s **Code** tab, open the target project folder.
+4. Ask Claude to install the scaffold from the extracted folder. Replace the example path with the actual path on your computer:
 
-   ```powershell
-   .\install.ps1 -TargetPath "D:\Projects\my-project" -DryRun
+   ```text
+   Install the Claude Multi-Agent Engineering scaffold from
+   D:\Downloads\claude-multi-agent-engineering into the project folder
+   currently open in this session. Inspect the installer first. Run it in
+   dry-run mode and show me the planned changes and any conflicts. Do not
+   install optional plugins. Wait for my approval before applying the install.
+   After approval, run the installer normally and run
+   scripts/validate_scaffold.py from the target project. Do not modify the
+   extracted scaffold source folder.
    ```
 
-4. Install the scaffold:
+5. Start a **new Code session** for the target project so the installed project instructions are loaded. Choose **Opus** in the model selector for the Orchestrator and use **Manual** permission mode while you review the first changes.
+6. Enter `/project-kickoff`. The Orchestrator will use the relevant specialist subagents, create an approval-ready plan, and stop for your approval before implementation.
 
-   ```powershell
-   .\install.ps1 -TargetPath "D:\Projects\my-project"
-   ```
+After approving the plan, continue with `/implement`, `/verify`, and `/release`. Use `/showcase` and `/memory-review` when relevant.
 
-### macOS / Linux
+See the [Claude Desktop GUI guide](docs/desktop-app.md) for the full workflow, agent/skill discovery checks, and troubleshooting.
 
-From the extracted folder or cloned repository:
+### Terminal alternative
+
+The CLI remains supported. From the extracted scaffold folder:
+
+**Windows**
+
+```powershell
+.\install.ps1 -TargetPath "D:\Projects\my-project" -DryRun
+.\install.ps1 -TargetPath "D:\Projects\my-project"
+```
+
+**macOS / Linux**
 
 ```bash
 python3 scripts/install_scaffold.py \
@@ -93,19 +111,7 @@ python3 scripts/install_scaffold.py \
   --dry-run
 ```
 
-Review the preview, then run again without `--dry-run`.
-
-### Validate and start Claude Code
-
-```bash
-python scripts/validate_scaffold.py
-cd /path/to/my-project
-claude --model opus
-```
-
-In Claude Code, run `/doctor`, inspect `/agents`, and check workflow skill discovery. Start with `/project-kickoff`.
-
-See the full [installation guide](docs/installation.md) for prerequisites, upgrade behavior, optional plugins, and troubleshooting.
+Review the preview, then repeat without `--dry-run`. Validate the target with `python scripts/validate_scaffold.py`.
 
 ## What gets installed
 
