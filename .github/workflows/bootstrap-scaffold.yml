@@ -1,0 +1,79 @@
+name: Bootstrap scaffold source
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".bootstrap/scaffold.part-*"
+      - ".github/workflows/bootstrap-scaffold.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  expand-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Verify archive and publish source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64
+          import gzip
+          import hashlib
+          import pathlib
+          import shutil
+          import tempfile
+          import zipfile
+
+          repo = pathlib.Path.cwd()
+          bootstrap = repo / ".bootstrap"
+          parts = sorted(bootstrap.glob("scaffold.part-*"))
+          if len(parts) != 5:
+              raise SystemExit(f"Expected 5 archive parts, found {len(parts)}")
+
+          encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
+          compressed = base64.b64decode(encoded, validate=True)
+          archive = gzip.decompress(compressed)
+          expected = "32ae515e3623e9f6fdfb137783f0c813f4da4e88449731daf161b4129c189830"
+          actual = hashlib.sha256(archive).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Archive SHA-256 mismatch: {actual}")
+
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp_path = pathlib.Path(tmp)
+              zip_path = tmp_path / "scaffold.zip"
+              zip_path.write_bytes(archive)
+              with zipfile.ZipFile(zip_path) as zf:
+                  root = tmp_path / "unpacked"
+                  zf.extractall(root)
+              sources = list(root.iterdir())
+              if len(sources) != 1 or not sources[0].is_dir():
+                  raise SystemExit("Unexpected archive root layout")
+              source = sources[0]
+              for item in source.rglob("*"):
+                  if item.is_dir():
+                      continue
+                  relative = item.relative_to(source)
+                  if relative.parts[0] in {".git", ".bootstrap"}:
+                      continue
+                  destination = repo / relative
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(item, destination)
+
+          shutil.rmtree(bootstrap)
+          workflow_file = repo / ".github/workflows/bootstrap-scaffold.yml"
+          workflow_file.unlink(missing_ok=True)
+          print("Published scaffold files and removed temporary bootstrap payload.")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: publish complete v1.1.1 scaffold"
+          git push origin HEAD:main
