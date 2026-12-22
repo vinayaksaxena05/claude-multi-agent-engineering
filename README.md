@@ -5,7 +5,7 @@
 
 A reusable **Claude Code** starter kit for running a disciplined, token-aware engineering workflow with one Opus Orchestrator and 12 specialist subagents. It includes project discovery, implementation, independent verification, security review, release testing, documentation, and persistent engineering memory.
 
-> **Status:** v1.1.1. The scaffold and installer are locally validated. Claude Code execution and marketplace plugin installation must still be tested in the user's own environment.
+> **Status:** v1.1.1. Agent profiles, workflow skills, installer, capability registry and documentation are published. GitHub Actions validation is configured; confirm the latest run before treating the scaffold as CI-verified. Claude Code runtime behavior and marketplace plugin installation still need testing in the target environment.
 
 ## Why this exists
 
