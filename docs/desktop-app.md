@@ -28,7 +28,7 @@ Paste this prompt into the Code session. Replace the sample path with your extra
 
 ```text
 Install the Claude Multi-Agent Engineering scaffold from
-D:\\Downloads\\claude-multi-agent-engineering into the project folder
+D:\Downloads\claude-multi-agent-engineering into the project folder
 currently open in this session.
 
 Inspect the installer and confirm that the source and target paths do not

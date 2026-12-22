@@ -21,7 +21,7 @@ Claude Desktop includes Claude Code. Start the desktop app, sign in, and select 
 
 ```text
 Install the Claude Multi-Agent Engineering scaffold from
-D:\\Downloads\\claude-multi-agent-engineering into the project folder
+D:\Downloads\claude-multi-agent-engineering into the project folder
 currently open in this session.
 
 First inspect scripts/install_scaffold.py and the source/target paths.
@@ -53,24 +53,24 @@ After approving the plan, invoke `/implement`, then `/verify`, and finally `/rel
 The GUI route can ask Claude Code to run the same installer for you. To run it yourself instead:
 
 ```powershell
-.\\install.ps1 -TargetPath "D:\\Projects\\my-project" -DryRun
-.\\install.ps1 -TargetPath "D:\\Projects\\my-project"
+.\install.ps1 -TargetPath "D:\Projects\my-project" -DryRun
+.\install.ps1 -TargetPath "D:\Projects\my-project"
 ```
 
 ## Optional: macOS / Linux installer from a terminal
 
 ```bash
-python3 scripts/install_scaffold.py \\
-  --source "$PWD" \\
-  --target "/path/to/my-project" \\
+python3 scripts/install_scaffold.py \
+  --source "$PWD" \
+  --target "/path/to/my-project" \
   --dry-run
 ```
 
 Review the preview, then apply without `--dry-run`:
 
 ```bash
-python3 scripts/install_scaffold.py \\
-  --source "$PWD" \\
+python3 scripts/install_scaffold.py \
+  --source "$PWD" \
   --target "/path/to/my-project"
 ```
 
@@ -99,7 +99,7 @@ The installer does not copy the scaffold's own `README.md`, `install.ps1`, `.git
 Third-party plugins are **not required** for the core agents or skills. You can manage available plugins through Claude Code's Plugins/Customize interface when your Desktop build exposes it. The repository's `scripts/install_capabilities.py` helper is a CLI-based alternative for the listed marketplace entries; it checks Claude Code version and existing plugin scopes, then prompts before each install.
 
 ```powershell
-.\\install.ps1 -TargetPath "D:\\Projects\\my-project" -InstallPlugins -PluginScope project
+.\install.ps1 -TargetPath "D:\Projects\my-project" -InstallPlugins -PluginScope project
 ```
 
 Review every plugin source and permission before installing. Do not use `-Yes` until you have reviewed all sources. See [plugins and skills](capabilities-and-plugins.md).

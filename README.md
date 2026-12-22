@@ -75,7 +75,7 @@ The recommended surface is **Claude Desktop → Code**. The Code tab runs Claude
 
    ```text
    Install the Claude Multi-Agent Engineering scaffold from
-   D:\\Downloads\\claude-multi-agent-engineering into the project folder
+   D:\Downloads\claude-multi-agent-engineering into the project folder
    currently open in this session. Inspect the installer first. Run it in
    dry-run mode and show me the planned changes and any conflicts. Do not
    install optional plugins. Wait for my approval before applying the install.
@@ -98,16 +98,16 @@ The CLI remains supported. From the extracted scaffold folder:
 **Windows**
 
 ```powershell
-.\\install.ps1 -TargetPath "D:\\Projects\\my-project" -DryRun
-.\\install.ps1 -TargetPath "D:\\Projects\\my-project"
+.\install.ps1 -TargetPath "D:\Projects\my-project" -DryRun
+.\install.ps1 -TargetPath "D:\Projects\my-project"
 ```
 
 **macOS / Linux**
 
 ```bash
-python3 scripts/install_scaffold.py \\
-  --source "$PWD" \\
-  --target "/path/to/my-project" \\
+python3 scripts/install_scaffold.py \
+  --source "$PWD" \
+  --target "/path/to/my-project" \
   --dry-run
 ```
 
