@@ -10,8 +10,21 @@ PATTERNS = [
     (r"\bgit\s+clean\s+-[a-zA-Z]*f", "Git clean with force"),
     (r"\bgit\s+push\b[^\n]*\s(?:-f|--force)(?:\s|$)", "force Git push"),
     (r"\brm\s+-[^\n]*r[^\n]*f\b", "recursive forced delete"),
+    # Any recursive rm, forced or not, whatever the flag order or spelling. Plain `git rm -r` is recoverable.
+    (r"(?<![-\w.])(?<!git )rm\b[^\n;|&]*\s-(?:[a-z]*r|-recursive\b)", "recursive delete"),
+    (r"\bfind\b[^\n]*\s-(?:delete\b|(?:exec|ok)(?:dir)?\s+(?:\S*/)?rm\b)|\bxargs\b[^\n;|&]*\srm\b",
+     "bulk delete of found files"),
+    # Code passed on the command line. shortcut: script files are not opened, so `python cleanup.py` is not seen.
+    (r"\brmtree\s*\(|\brm(?:dir)?(?:Sync)?\s*\([^\n]*\brecursive\b|\bDirectory\]::Delete\b",
+     "recursive delete in inline code"),
     (r"\bRemove-Item\b[^\n]*-(?:Recurse|Force)\b", "PowerShell recursive/forced delete"),
+    # Aliases, and shortened flags such as -r and -fo.
+    (r"(?<![-\w.])(?:Remove-Item|ri|rd|rmdir|del|erase)\b[^\n;|&]*\s-(?:r|fo)[a-z]*\b",
+     "PowerShell recursive/forced delete"),
     (r"\brmdir\s+/s\b|\bdel\s+/[a-z]*s\b", "recursive Windows delete"),
+    # The same with /s anywhere among the switches: rd /s/q, del /q /s, del build /s, cmd //c rd //s.
+    (r"(?<![-\w.])(?:rd|rmdir|del|erase)\b(?:[^\n;|&]*\s)?(?://?[a-z])*//?s(?=[/\s\"']|$)",
+     "recursive Windows delete"),
     (r"\bDROP\s+(?:DATABASE|SCHEMA|TABLE)\b|\bTRUNCATE\s+TABLE\b", "destructive database command"),
     (r"\bterraform\s+destroy\b", "infrastructure destroy"),
     (r"\bkubectl\s+delete\b", "Kubernetes resource deletion"),

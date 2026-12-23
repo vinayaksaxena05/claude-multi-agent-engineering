@@ -160,6 +160,7 @@ The installer prompts for each missing installable plugin. Do not use `-Yes` unt
 
 - Third-party plugins can add commands, skills, hooks, or MCP servers. Inspect source and permissions before installation.
 - The installer never installs plugins unless explicitly requested.
+- A first install switches on a hook that asks before common destructive commands. See [the guard](docs/installation.md#destructive-command-guard) for its limits and how to turn it off.
 - Do not invoke deployment, destructive, scheduling, permission, or computer-use capabilities implicitly.
 - Security testing must stay within authorized repository and staging scope.
 - Keep secrets, tokens, private keys, personal data, and private project memory out of commits.

@@ -2,6 +2,12 @@
 
 Notable changes to the scaffold are recorded here.
 
+## [Unreleased]
+
+- A first install now switches on the destructive-command guard in `.claude/settings.local.json`. Opt out with `--no-guard`; existing installs are unchanged unless `--guard` is given.
+- The destructive-command guard now recognises recursive deletes in any flag order or spelling, PowerShell and Windows command prompt variants, bulk deletes of found files, and recursive deletes in inline code.
+- Added unit tests for the guard and its registration.
+
 ## [1.2.0] - 2026-12-22
 
 - Made Claude Desktop's Code tab the recommended GUI runtime while retaining CLI compatibility.

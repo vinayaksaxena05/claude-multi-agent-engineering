@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import importlib.util
+import io
+import json
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "install_scaffold.py"
 SPEC = importlib.util.spec_from_file_location("install_scaffold", SCRIPT)
@@ -64,6 +69,52 @@ class InstallerTests(unittest.TestCase):
             INSTALLER.install_import(target, dry_run=True)
 
             self.assertEqual(claude_md.read_text(encoding="utf-8"), original)
+
+    def test_guard_registration_keeps_existing_settings_and_runs_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            local = target / ".claude" / "settings.local.json"
+            local.parent.mkdir()
+            own_hook = {"matcher": "Edit", "hooks": [{"type": "command", "command": "caf\u00e9"}]}
+            local.write_text(json.dumps({"model": "opus", "hooks": {"PreToolUse": [own_hook]}}), encoding="utf-8")
+
+            INSTALLER.register_guard(target, dry_run=False)
+            first = local.read_text(encoding="utf-8")
+            INSTALLER.register_guard(target, dry_run=False)
+
+            self.assertEqual(local.read_text(encoding="utf-8"), first)
+            settings = json.loads(first)
+            self.assertEqual(settings["model"], "opus")
+            self.assertEqual(settings["hooks"]["PreToolUse"][0], own_hook)
+            hook = settings["hooks"]["PreToolUse"][1]["hooks"][0]
+            self.assertEqual(hook["command"], sys.executable)
+            self.assertEqual(hook["args"][-1], "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_destructive_commands.py")
+
+    def test_guard_registration_leaves_unreadable_settings_alone(self):
+        for broken in ("{not json", "[]", '{"hooks": null}', '{"hooks": {"PreToolUse": {}}}'):
+            with self.subTest(broken=broken), tempfile.TemporaryDirectory() as tmp:
+                local = Path(tmp) / ".claude" / "settings.local.json"
+                local.parent.mkdir()
+                local.write_text(broken, encoding="utf-8")
+                self.assertIn("guard is OFF", INSTALLER.register_guard(Path(tmp), dry_run=False))
+                self.assertEqual(local.read_text(encoding="utf-8"), broken)
+
+    def test_guard_is_on_for_first_install_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def install(name, *flags):
+                argv = ["install_scaffold.py", "--target", str(Path(tmp) / name), *flags]
+                with patch.object(sys, "argv", argv), patch.object(INSTALLER, "validate", return_value=True), \
+                        redirect_stdout(io.StringIO()):
+                    self.assertEqual(INSTALLER.main(), 0)
+                return Path(tmp) / name / ".claude" / "settings.local.json"
+
+            self.assertFalse(install("a", "--dry-run").exists())
+            local = install("a")
+            self.assertTrue(local.exists())
+            local.unlink()
+            self.assertFalse(install("a").exists(), "a later run must not switch it back on")
+            self.assertTrue(install("a", "--guard").exists())
+            self.assertFalse(install("b", "--no-guard").exists())
 
     def test_corrupt_install_state_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:

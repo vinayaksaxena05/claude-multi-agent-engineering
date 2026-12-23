@@ -89,10 +89,22 @@ claude --model opus
 - Adds a clearly marked import block to the root `CLAUDE.md`.
 - Copies the scaffold's project docs, templates and capability registry.
 - Tracks files it manages in `.agent-work/scaffold-install-state.json`.
+- On a first install, switches on the destructive-command guard in `.claude/settings.local.json`.
 
 It preserves files it does not recognize and files that differ from the previously installed scaffold version. It does not replace a conflicting local file. Review the printed conflict list and merge manually.
 
 The installer does not copy the scaffold's own `README.md`, `install.ps1`, `.github/`, tests, setup guides, or temporary bootstrap assets into the target project.
+
+## Destructive-command guard
+
+The guard is a hook that asks for confirmation before common risky shell commands, such as recursive deletes, force pushes and `terraform destroy`. It needs Claude Code 2.1.139 or later.
+
+- It is a safety net, not a boundary: it asks rather than blocks, and it cannot see what a script file does when a command runs it.
+- The entry holds the path of the Python that ran the installer, so it goes in `.claude/settings.local.json`. Keep that file out of Git. If that Python moves, commands run without the guard and Claude Code reports a hook error; delete the guard's entry and rerun the installer with the option below.
+- Existing settings are kept. If they cannot be read, the installer leaves them alone and says the guard is off.
+- Install without it: `--no-guard`, or `-NoGuard` with `install.ps1`.
+- Switch it off later: delete its entry under `hooks` in `.claude/settings.local.json`. Later installer runs leave it off.
+- Switch it on in an existing project: rerun the installer with `--guard`, or `-Guard` with `install.ps1`.
 
 ## Optional plugin installation
 
