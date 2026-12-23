@@ -24,6 +24,7 @@ EXCLUDED_PATHS = {
     Path("docs/troubleshooting.md"),
 }
 STATE_REL = Path(".agent-work/scaffold-install-state.json")
+GUARD_REL = Path(".claude/hooks/guard_destructive_commands.py")
 IMPORT_START = "<!-- BEGIN CLAUDE MULTI-AGENT SCAFFOLD -->"
 IMPORT_END = "<!-- END CLAUDE MULTI-AGENT SCAFFOLD -->"
 IMPORT_BLOCK = f"{IMPORT_START}\n@.claude/agent-workflow/CLAUDE.md\n{IMPORT_END}"
@@ -82,6 +83,33 @@ def install_import(target: Path, dry_run: bool) -> str:
     return "CLAUDE.md import updated" if new != old else "CLAUDE.md import already present"
 
 
+def register_guard(target: Path, dry_run: bool) -> str:
+    """Switch the guard hook on in the project's local settings, keeping whatever is already there."""
+    # Local, not shared, settings: the entry holds this machine's Python path.
+    local = target / ".claude" / "settings.local.json"
+    try:
+        for path in (target / ".claude" / "settings.json", local):
+            if path.exists() and GUARD_REL.name in path.read_text(encoding="utf-8-sig"):
+                return f"Destructive-command guard already registered in .claude/{path.name}"
+        settings = json.loads(local.read_text(encoding="utf-8-sig")) if local.exists() else {}
+        settings.setdefault("hooks", {}).setdefault("PreToolUse", []).append({
+            "matcher": "Bash|PowerShell",
+            "hooks": [{
+                "type": "command",
+                "command": sys.executable,
+                "args": ["-I", "-S", "-B", "${CLAUDE_PROJECT_DIR}/" + GUARD_REL.as_posix()],
+                "timeout": 10,
+            }],
+        })
+    except (ValueError, AttributeError) as exc:
+        return (f"WARN: destructive-command guard is OFF: the project's .claude settings could not be read ({exc}). "
+                "Repair them, then rerun with --guard.")
+    if not dry_run:
+        local.parent.mkdir(parents=True, exist_ok=True)
+        local.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return "Destructive-command guard switched on in .claude/settings.local.json (machine-specific; keep it out of Git)"
+
+
 def validate(target: Path) -> bool:
     validator = target / "scripts" / "validate_scaffold.py"
     if not validator.exists():
@@ -98,6 +126,8 @@ def main() -> int:
     parser.add_argument("--install-plugins", action="store_true", help="Offer to install the optional plugins listed in the registry")
     parser.add_argument("--plugin-scope", choices=("project", "local", "user"), default="project")
     parser.add_argument("--yes", action="store_true", help="Install all missing plugins without prompts; use only after reviewing plugin sources")
+    parser.add_argument("--guard", action=argparse.BooleanOptionalAction, default=None,
+                        help="Switch the destructive-command guard hook on (default for a first install only)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -148,10 +178,16 @@ def main() -> int:
             skipped.append(rel.as_posix())
 
     import_message = install_import(target, args.dry_run)
+    # Only a first install defaults to on, so a later run never undoes the user's decision to remove it.
+    if args.guard or (args.guard is None and state.get("version") is None):
+        guard_message = register_guard(target, args.dry_run)
+    else:
+        guard_message = "Destructive-command guard setting left as it is (use --guard to switch it on)"
     print(f"Claude Multi-Agent Scaffold v{VERSION}")
     print(f"Target: {target}")
     print(f"Copied: {len(copied)} | Updated managed: {len(updated)} | Unchanged: {len(unchanged)} | Preserved conflicts: {len(skipped)}")
     print(import_message)
+    print(guard_message)
     if copied:
         print("New files:")
         for name in copied:
