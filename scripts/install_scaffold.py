@@ -23,6 +23,7 @@ EXCLUDED_PATHS = {
     Path("docs/capabilities-and-plugins.md"),
     Path("docs/troubleshooting.md"),
 }
+DASHBOARD = "dashboard"
 STATE_REL = Path(".agent-work/scaffold-install-state.json")
 GUARD_REL = Path(".claude/hooks/guard_destructive_commands.py")
 IMPORT_START = "<!-- BEGIN CLAUDE MULTI-AGENT SCAFFOLD -->"
@@ -58,6 +59,9 @@ def source_files(source: Path):
         if any(part in EXCLUDED_DIRS for part in rel.parts):
             continue
         if (rel == Path("README.md") or path.name in EXCLUDED_FILES or path.suffix == ".zip" or rel in EXCLUDED_PATHS):
+            continue
+        # A project's own `node --test`, Jest or Vitest would pick these up.
+        if rel.parts[0] == DASHBOARD and (path.name.endswith(".test.mjs") or "fixtures" in rel.parts):
             continue
         # The main operating contract is installed to a dedicated path and imported from root CLAUDE.md.
         if rel == Path("CLAUDE.md"):
@@ -149,8 +153,15 @@ def main() -> int:
     previous = state.get("files", {})
     next_files = dict(previous)
     copied, updated, skipped, unchanged = [], [], [], []
+    # The project may have a folder of the same name. One file as this or the last install wrote it shows that it is ours.
+    other_dashboard = (target / DASHBOARD).exists() and not any(
+        (target / rel).is_file() and sha256(target / rel) in (sha256(src), previous.get(rel.as_posix()))
+        for src, rel in source_files(source) if rel.parts[0] == DASHBOARD
+    )
 
     for src, rel in source_files(source):
+        if other_dashboard and rel.parts[0] == DASHBOARD:
+            continue
         dest = target / rel
         src_hash = sha256(src)
         if not dest.exists():
@@ -172,7 +183,7 @@ def main() -> int:
                 updated.append(rel.as_posix())
         elif current_hash == src_hash:
             unchanged.append(rel.as_posix())
-            next_files.setdefault(rel.as_posix(), src_hash)
+            next_files[rel.as_posix()] = src_hash
         else:
             # Unknown or user-modified file: preserve it. It is deliberately not adopted as managed.
             skipped.append(rel.as_posix())
@@ -188,6 +199,9 @@ def main() -> int:
     print(f"Copied: {len(copied)} | Updated managed: {len(updated)} | Unchanged: {len(unchanged)} | Preserved conflicts: {len(skipped)}")
     print(import_message)
     print(guard_message)
+    if other_dashboard:
+        print("Agent dashboard not installed: this project has its own dashboard/ folder, which was left alone. "
+              "If that is only what is left of an earlier install, delete the folder and run this again.")
     if copied:
         print("New files:")
         for name in copied:

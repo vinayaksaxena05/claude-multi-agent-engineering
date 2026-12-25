@@ -116,6 +116,41 @@ class InstallerTests(unittest.TestCase):
             self.assertTrue(install("a", "--guard").exists())
             self.assertFalse(install("b", "--no-guard").exists())
 
+    def test_dashboard_comes_without_its_tests_and_never_mixes_with_another(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def install(name):
+                out = io.StringIO()
+                with patch.object(sys, "argv", ["install_scaffold.py", "--target", str(Path(tmp) / name)]), \
+                        patch.object(INSTALLER, "validate", return_value=True), redirect_stdout(out):
+                    self.assertEqual(INSTALLER.main(), 0)
+                return Path(tmp) / name / "dashboard", out.getvalue()
+
+            fresh, _ = install("fresh")
+            for name in ("server.mjs", "box.live.mjs", "box/Dockerfile", "docs/architecture.md", "README.md"):
+                self.assertTrue((fresh / name).is_file(), name)
+            self.assertFalse(list(fresh.rglob("*.test.mjs")) or (fresh / "fixtures").exists())
+            self.assertIn("Copied: 0 |", install("fresh")[1], "a second run must recognise its own dashboard")
+
+            for name in ("box.live.mjs", "box.mjs", "docs/architecture.md"):
+                (fresh / name).unlink()
+            install("fresh")
+            self.assertTrue((fresh / "box.live.mjs").is_file(), "an interrupted install must be completed")
+
+            state = Path(tmp) / "fresh" / INSTALLER.STATE_REL
+            saved = json.loads(state.read_text(encoding="utf-8"))
+            saved["files"]["dashboard/server.mjs"] = "hash of an earlier version"
+            state.write_text(json.dumps(saved), encoding="utf-8")
+            install("fresh")
+            self.assertEqual(json.loads(state.read_text(encoding="utf-8"))["files"]["dashboard/server.mjs"],
+                             INSTALLER.sha256(fresh / "server.mjs"), "an interrupted upgrade must not block the next one")
+
+            own = Path(tmp) / "own" / "dashboard"
+            own.mkdir(parents=True)
+            (own / "server.mjs").write_text("mine", encoding="utf-8")
+            self.assertIn("dashboard not installed", install("own")[1])
+            self.assertEqual([p.name for p in own.iterdir()], ["server.mjs"])
+            self.assertEqual((own / "server.mjs").read_text(encoding="utf-8"), "mine")
+
     def test_corrupt_install_state_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp) / "state.json"

@@ -2,6 +2,7 @@
 import io
 import json
 import runpy
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -111,6 +112,20 @@ class GuardTest(unittest.TestCase):
             for command in commands:
                 with self.subTest(command=command):
                     self.assertEqual(decide(json.dumps({"tool_input": {"command": command}})), expected)
+
+    def test_long_commands_are_asked_about_without_checking(self) -> None:
+        # Claude Code runs the command anyway once the hook's 10 seconds are up.
+        for command, expected in (("echo " + "a" * 60_000, "ask"), ("echo " + "a" * 9_000, "quiet")):
+            self.assertEqual(decide(json.dumps({"tool_input": {"command": command}})), expected)
+
+    def test_hard_to_check_commands_stay_well_within_the_time_limit(self) -> None:
+        # The first one took over 12 seconds at 6,000 characters.
+        for start, rest in (("rm -", "r"), ("rm -r ", "rm -r "), ("rd ", " "), ("rm ", " -"), ("rm(", "rm("), ("ri ", " -")):
+            with self.subTest(start=start):
+                command = (start * (4_000 // len(start)) + rest * 6_000)[:9_990] + "\nrm -r x"
+                began = time.perf_counter()
+                self.assertEqual(decide(json.dumps({"tool_input": {"command": command}})), "ask")
+                self.assertLess(time.perf_counter() - began, 5)
 
     def test_bad_input_is_ignored(self) -> None:
         self.assertEqual(decide("not json"), "quiet")
