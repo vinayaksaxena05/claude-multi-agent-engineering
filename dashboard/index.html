@@ -605,7 +605,7 @@ function office(){
  for(const e of $('jline').querySelectorAll('[data-t]'))set(e,P.stages.indexOf(e.dataset.t)<=at?dur(time(e.dataset.t)):'');
  const on=p.status==='running';
  set($('jtitle'),on?'Latest word':p.status==='waiting'||p.status==='done'?'Report':'Last word');
- const why=p.status==='paused'?p.note+(p.resetsAt?' It resets '+until(p.resetsAt)+'. Continue after that.':' Continue after it resets.'):!on&&p.note?p.note:'';
+ const why=p.status==='paused'?p.note+(p.resetsAt?' It resets '+until(p.resetsAt)+'. Continue after that.':' Continue after it resets.'):p.note??'';
  keep('jreply',p.name+p.runs.length+why+(run?.reply??'')+on,()=>[why?h('p',{cls:'notice'},why):null,run?.reply?h('div',{cls:'letter md'},...markdown(run.reply).map(build)):h('p',{cls:'note',style:'margin:12px 0 28px'},on?'Claude Code is starting. The first words take a few seconds.':'It ended before writing anything.')].filter(Boolean));
  const denied=run?.denied??[];
  keep('jrefused',p.name+on+!!KEY+sending+elsewhere+JSON.stringify(denied)+p.runs.length,()=>denied.length?[h('h2',{},'Refused actions'),h('p',{cls:'note'},on?'You can allow one once the run has ended.':'These needed a permission nobody could give. Allow one only if you know what it does; it stays allowed for this project.'),

@@ -181,7 +181,7 @@ Get-NetTCPConnection -LocalPort 4317 -State Listen | Select-Object OwningProcess
 
 **`node dashboard/box.mjs setup` prints nothing at all.** Your Node is too old. Upgrade to 24.2 or later.
 
-**"... replaced the certificate of api.anthropic.com", or an error with `SELF_SIGNED_CERT_IN_CHAIN`.** An antivirus or a company network opens encrypted connections to scan them, and the box refuses that. Select "Continue"; it often works on a later try. If it keeps happening, add `api.anthropic.com` and `platform.claude.com` to the exceptions for scanning encrypted connections in your antivirus. It then no longer checks that traffic, for any program on this computer. A reviewer agent can also break off this way in the middle of a stage; it shows as "Failed" on the floor. Advice to set `NODE_EXTRA_CA_CERTS` does not apply to the box.
+**"... replaced the certificate of api.anthropic.com", or an error with `SELF_SIGNED_CERT_IN_CHAIN`.** An antivirus or a company network opens encrypted connections to scan them, and the box refuses that. When this cuts off the start of a stage, the dashboard repeats the start by itself, up to ten times, and says so. After that, or when it happens later in a stage, select "Continue". If it keeps happening, add `api.anthropic.com` and `platform.claude.com` to the exceptions for scanning encrypted connections in your antivirus. It then no longer checks that traffic, for any program on this computer. A reviewer agent can also break off this way in the middle of a stage; it shows as "Failed" on the floor. Advice to set `NODE_EXTRA_CA_CERTS` does not apply to the box.
 
 **"The box could not be started."** Check that Docker Desktop is running, look at the dashboard's window for the reason, then select "Continue".
 

@@ -39,6 +39,9 @@ const ORDER = Object.keys(STAGES);
 const NO_START = 'The box could not be started.';
 const GONE = 'The project folder is missing.';
 const SCANNED = 'Something on this computer or network, usually an antivirus that scans encrypted connections, replaced the certificate of api.anthropic.com. The box does not trust it. Select "Continue" to try again. If it keeps happening, see "Common problems" in the user guide.';
+// In a real run about two of three starts were cut off, each after a second; ten tries take about a minute.
+const RETRIES = 10;
+const AGAIN = (n) => `Something replaced the certificate of api.anthropic.com, usually an antivirus. Trying again by itself, ${n} of ${RETRIES}.`;
 const CHANGED = 'Nothing was started: the settings, hooks, agents or skills in this project\'s .claude folder, or its .mcp.json, are not as the dashboard left them. Look at what changed. If you did not change them, do not run this project.';
 const TOUCHED = 'During this run something changed the project\'s .claude folder or added an .mcp.json. The box did not use the changes, but Claude Code on this computer would. Do not start Claude Code in this folder, and do not go on with this project, before you have looked at them.';
 const fail = (code) => Object.assign(new Error(code), { code });
@@ -90,8 +93,8 @@ const touched = (folder, setup) => { try { return setupOf(folder) !== setup; } c
 const GUARD = '.claude/hooks/guard_destructive_commands.py';
 export const SETTINGS = { hooks: { PreToolUse: [{ matcher: 'Bash|PowerShell', hooks: [{ type: 'command', command: `timeout 8 python3 -I -S -B "$CLAUDE_PROJECT_DIR/${GUARD}" || exit 2`, timeout: 10 }] }] } };
 
-/** `box` is what createBox gives: the only way anything runs. */
-export async function createProjects({ root, box, parent = path.dirname(root), now = Date.now }) {
+/** `box` is what createBox gives: the only way anything runs. `pause` is the wait before a start that was cut off is repeated. */
+export async function createProjects({ root, box, parent = path.dirname(root), now = Date.now, pause = 3000 }) {
   const store = path.join(root, '.agent-work', 'projects');
   const records = new Map();
   const cut = [];
@@ -133,7 +136,8 @@ export async function createProjects({ root, box, parent = path.dirname(root), n
 
   recheck();
 
-  async function launch(record, kind, prompt) {
+  async function launch(record, kind, order, retry = 0) {
+    let prompt = order;
     // A run that ended before its first reply left nothing to resume, so the stage starts again with its own order.
     const resume = kind !== 'start' && record.runs.some((r) => r.stage === record.stage && r.began);
     if (kind === 'start') record.order = prompt;
@@ -147,7 +151,7 @@ export async function createProjects({ root, box, parent = path.dirname(root), n
     const run = { stage: record.stage, kind, startedAt: new Date(now()).toISOString(), endedAt: null, began: false, reply: '', denied: [] };
     record.sessions[record.stage] = session;
     record.runs.push(run);
-    Object.assign(record, { status: 'running', note: null, resetsAt: null });
+    Object.assign(record, { status: 'running', note: retry ? AGAIN(retry) : null, resetsAt: null });
 
     let child;
     try {
@@ -193,6 +197,7 @@ export async function createProjects({ root, box, parent = path.dirname(root), n
       } else if (row?.type === 'assistant') {
         if (row.message?.model !== '<synthetic>' && !run.began) {
           run.began = true;
+          record.note = null;
           // Saved at once: after a crash this is how Continue knows there is a session to resume.
           save(record);
         }
@@ -217,18 +222,42 @@ export async function createProjects({ root, box, parent = path.dirname(root), n
     function finish() {
       if (finished) return;
       finished = true;
+      const cause = last?.result || errors;
+      const scanned = /SELF_SIGNED_CERT|UNABLE_TO_(GET_ISSUER|VERIFY)/.test(cause);
+      // Before the first reply nothing was done or used, so the same order can simply be given again.
+      if (scanned && last?.is_error && !run.began && !failed && !job.stopping && retry < RETRIES && !touched(path.join(parent, record.name), record.setup)) return void again();
+      settle(cause, scanned);
+    }
+    /** Still counts as this run: nothing else can start meanwhile, and Stop works. */
+    async function again() {
+      job.waiting = true;
+      last = null;
+      run.reply = '';
+      record.note = AGAIN(retry + 1);
+      save(record);
+      await new Promise((r) => setTimeout(r, pause));
+      // The same way in as any start: a wiped settings store and a new gate.
+      if (!job.stopping) await box.prepare().catch((error) => { failed = PROBLEMS[error.code] ?? NO_START; });
+      if (job.stopping || failed) return settle('', false);
+      record.runs.pop();
+      active = null;
+      const started = launch(record, kind, order, retry + 1);
+      const next = active;
+      job.done(started.then(() => next?.ended));
+    }
+    function settle(cause, scanned) {
       active = null;
       run.endedAt = new Date(now()).toISOString();
       if (last?.result.trim()) run.reply = last.result;
       run.reply = run.reply.slice(0, 200000);
-      const why = (last?.result || errors).trim().slice(-600);
+      const why = cause.trim().slice(-600);
       // Nothing to resume after all, so the next start of this stage begins anew.
       if (!job.stopping && (!last || last.is_error) && /No conversation found/i.test(why)) for (const r of record.runs) if (r.stage === record.stage) r.began = false;
       const limited = resetsAt || /hit your .{0,20}limit/i.test(last?.is_error ? last.result : '');
       if (job.stopping) Object.assign(record, { status: 'stopped', note: 'You stopped it.' });
       else if (limited) Object.assign(record, { status: 'paused', resetsAt, note: 'The Claude plan has reached its usage limit.' });
-      else if (failed || !last || last.is_error) Object.assign(record, { status: 'failed', note: failed ?? (/SELF_SIGNED_CERT|UNABLE_TO_(GET_ISSUER|VERIFY)/.test(last?.result || errors) ? SCANNED : /\/login|authentication_error|OAuth/i.test(why) ? PROBLEMS.NOT_SIGNED_IN : why || (child.exitCode === 137 ? 'The box was ended from outside, or used more than its 4 GB of memory.' : 'Claude Code ended without an answer.')) });
-      else record.status = 'waiting';
+      else if (failed || !last || last.is_error) Object.assign(record, { status: 'failed', note: failed ?? (scanned ? SCANNED : /\/login|authentication_error|OAuth/i.test(why) ? PROBLEMS.NOT_SIGNED_IN : why || (child.exitCode === 137 ? 'The box was ended from outside, or used more than its 4 GB of memory.' : 'Claude Code ended without an answer.')) });
+      else Object.assign(record, { status: 'waiting', note: null });
       if (touched(path.join(parent, record.name), record.setup)) Object.assign(record, { status: 'failed', resetsAt: null, note: existsSync(path.join(parent, record.name)) ? TOUCHED : GONE });
       job.done(save(record));
     }
@@ -304,6 +333,8 @@ export async function createProjects({ root, box, parent = path.dirname(root), n
       if (active?.record !== record) throw fail('NOT_NOW');
       const job = active;
       job.stopping = true;
+      // Nothing of ours runs between two starts, and a box found under that name could be another dashboard's.
+      if (job.waiting) return job.ended;
       if (await box.stop(job.child)) return job.ended;
       job.stopping = false;
       // Docker's command is gone, but not the box: the end was already written down as a stop.

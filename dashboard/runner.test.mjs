@@ -16,7 +16,7 @@ async function setup(t, options = {}) {
   await mkdir(path.join(env.root, '.claude', 'hooks'));
   await writeFile(path.join(env.root, '.claude', 'hooks', 'guard_destructive_commands.py'), 'guard');
   const box = fakeBox(options);
-  const make = () => createProjects({ root: env.root, box });
+  const make = () => createProjects({ root: env.root, box, pause: options.pause ?? 10 });
   const projects = await make();
   t.after(async () => { projects.killNow(); await projects.idle(); await env.cleanup(); });
   const show = (name = 'One') => projects.list().projects.find((p) => p.name === name);
@@ -153,11 +153,62 @@ test('a project always gets the guard, or is not made at all', async (t) => {
 });
 
 test('a replaced certificate gets advice the user can follow', async (t) => {
-  const { create } = await setup(t);
-  const { status, note } = await create('SCANNED');
-  assert.equal(status, 'failed');
+  const { create, calls } = await setup(t);
+  const { status, note, runs } = await create('SCANNED');
+  assert.deepEqual([status, runs.length, (await calls()).length], ['failed', 1, 1], 'not repeated after the first reply');
   assert.match(note, /antivirus/);
   assert.doesNotMatch(note, /NODE_EXTRA_CA_CERTS/);
+});
+
+test('a start cut off by a replaced certificate is repeated, as the same run', async (t) => {
+  const { box, projects, create, act, calls } = await setup(t);
+  const p = await create('CUT_OFF_3');
+  assert.deepEqual([p.status, p.note, p.runs.length, p.runs[0].kind, projects.list().busy], ['waiting', null, 1, 'start', null]);
+  const all = await calls();
+  assert.deepEqual([all.length, box.prepared, new Set(all.map((c) => c.prompt)).size], [4, 4, 1], 'the same order each time, from a fresh box');
+  assert.equal(new Set(all.map((c) => after(c.args, '--session-id'))).size, 4);
+  assert.equal(p.session, after(all[3].args, '--session-id'));
+  await act('change', { text: 'CUT_OFF_6' });
+  const later = (await calls()).slice(4);
+  assert.deepEqual(later.map((c) => after(c.args, '--resume')), Array(3).fill(p.session), 'a run that had begun is resumed');
+});
+
+test('repeating a start ends after ten times, and does not double the order', async (t) => {
+  const { create, act, calls } = await setup(t);
+  const p = await create('CUT_OFF_12');
+  assert.deepEqual([p.status, /antivirus/.test(p.note), p.runs.length, (await calls()).length], ['failed', true, 1, 11]);
+  const changed = await act('change', { text: 'use blue' });
+  assert.deepEqual([changed.status, changed.runs.length], ['waiting', 2]);
+  const { prompt } = (await calls()).at(-1);
+  assert.deepEqual([(await calls()).length, prompt.split('/project-kickoff').length, prompt.split('use blue').length], [13, 2, 2]);
+});
+
+test('no other failure is repeated, nor a start that changed the agent setup', async (t) => {
+  const { create, calls } = await setup(t);
+  const other = await create('CUT_OFF_1 OVERLOADED');
+  assert.deepEqual([other.status, other.note, other.runs.length, (await calls()).length], ['failed', 'API Error: 529 Overloaded', 1, 1]);
+  const changed = await create('CUT_OFF_1 PLANT', 'Two');
+  assert.deepEqual([changed.status, /^During this run/.test(changed.note), changed.runs.length, (await calls('Two')).length], ['failed', true, 1, 1]);
+});
+
+test('while a start is waiting to be repeated, Stop works, nothing else starts and a crash is noticed', async (t) => {
+  const { box, projects, make, show, calls } = await setup(t, { pause: 600 });
+  await projects.create({ name: 'One', idea: 'CUT_OFF_20', model: 'haiku' });
+  while (!show().note) await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual([show().status, /1 of 10/.test(show().note), show().runs[0].reply], ['running', true, '']);
+  await assert.rejects(projects.create({ name: 'Two', idea: 'x', model: 'haiku' }), { code: 'BUSY' });
+  assert.equal((await make()).list().projects[0].status, 'stopped');
+  await projects.act('One', 'stop');
+  assert.deepEqual([show().status, show().note, show().runs[0].reply, projects.list().busy, (await calls()).length, box.stopped], ['stopped', 'You stopped it.', '', null, 1, 0]);
+});
+
+test('a box that is gone when a start is repeated is reported', async (t) => {
+  const { box, projects, show } = await setup(t, { pause: 300 });
+  await projects.create({ name: 'One', idea: 'CUT_OFF_20', model: 'haiku' });
+  while (!show().note) await new Promise((r) => setTimeout(r, 10));
+  box.problem = 'DOCKER_OFF';
+  await projects.idle();
+  assert.deepEqual([show().status, /^Docker is not running/.test(show().note), projects.list().busy], ['failed', true, null]);
 });
 
 test('a box that floods the dashboard is stopped', async (t) => {
