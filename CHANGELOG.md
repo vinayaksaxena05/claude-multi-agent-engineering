@@ -5,6 +5,7 @@ Notable changes to the scaffold are recorded here.
 ## [Unreleased]
 
 - Added the agent dashboard in `dashboard/`: a local page that shows the agents at work, their files and usage, and runs whole projects in a closed Docker box. Installs copy it without its tests, and leave a project's own `dashboard/` folder alone. It needs Node 24.2 or later, and Docker Desktop for running projects.
+- The dashboard repeats the start of a stage by itself, up to ten times, when an antivirus or network has replaced the certificate of `api.anthropic.com`. The box still refuses that certificate.
 - The destructive-command guard now asks about any command over 10,000 characters, and no longer takes many seconds on shorter ones made to be hard to check. Claude Code runs a command anyway when the guard runs out of time.
 - A first install now switches on the destructive-command guard in `.claude/settings.local.json`. Opt out with `--no-guard`; existing installs are unchanged unless `--guard` is given.
 - The destructive-command guard now recognises recursive deletes in any flag order or spelling, PowerShell and Windows command prompt variants, bulk deletes of found files, and recursive deletes in inline code.

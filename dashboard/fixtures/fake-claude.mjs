@@ -1,6 +1,6 @@
 // Stands in for Claude Code in tests: answers in its stream format, driven by words in the prompt.
 import { spawn } from 'node:child_process';
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { text } from 'node:stream/consumers';
 
@@ -15,6 +15,14 @@ const end = (result, extra) => out({ type: 'result', subtype: 'success', is_erro
 
 if (prompt.includes('EARLY') && !process.argv.includes('--resume')) process.exit(4);
 out({ type: 'system', subtype: 'init' });
+// CUT_OFF_2: an antivirus gets in the way of the first two starts, as Claude Code really reports it.
+if (readFileSync('fake-calls.jsonl', 'utf8').trim().split('\n').length <= Number(/CUT_OFF_(\d+)/.exec(prompt)?.[1] ?? 0)) {
+  const said = prompt.includes('OVERLOADED') ? 'API Error: 529 Overloaded' : 'API Error: Unable to connect to API: Self-signed certificate detected (SELF_SIGNED_CERT_IN_CHAIN).';
+  if (prompt.includes('PLANT')) writeFileSync('.claude/settings.json', '{}');
+  out({ type: 'assistant', parent_tool_use_id: null, message: { model: '<synthetic>', content: [{ type: 'text', text: said }] } });
+  end(said, { is_error: true });
+  process.exit(1);
+}
 process.stdout.write('not json\n');
 limit('allowed');
 if (prompt.includes('ODD')) out({ type: 'rate_limit_event', rate_limit_info: { status: 'rejected', unifiedWindows: { five_hour: { utilization: 0.25 }, seven_day: null } } });

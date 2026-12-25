@@ -55,7 +55,7 @@ Snapshot:
 
 Statistics: `{ generatedAt, pricesAsOf, skipped: { sessions, lines }, sessions: [{ id, lastActivity, agentCount, rows }] }`. A row is one role: agents, runs, activeMs, models, input, cacheWrite, cacheRead, output, costUsd, replies, unpriced, calls, errors, files, tools. Replies and calls are counted once by id, across sessions too: a forked session's copies belong to the original. `costUsd` uses the API list prices in `dashboard/prices.mjs`; replies without a known price are counted in `unpriced`.
 
-Projects: `{ parent, limits, busy, stages, projects: [{ name, idea, model, createdAt, stage, status, note, resetsAt, session, runs }] }`. Stage is `plan`, `build`, `check` or `release`. Status is `running`, `waiting` (for the user), `paused` (plan limit), `stopped`, `failed` or `done`. A run is `{ stage, kind, startedAt, endedAt, began, reply, denied: [{ tool, detail, rule }] }`. Unlike the other endpoints, this one contains the user's idea, the final reports and refused commands.
+Projects: `{ parent, limits, busy, stages, projects: [{ name, idea, model, createdAt, stage, status, note, resetsAt, session, runs }] }`. Stage is `plan`, `build`, `check` or `release`. Status is `running`, `waiting` (for the user), `paused` (plan limit), `stopped`, `failed` or `done`. A run is `{ stage, kind, startedAt, endedAt, began, reply, denied: [{ tool, detail, rule }] }`. A start cut off by a replaced certificate before the first reply is repeated up to ten times as the same run; meanwhile the status stays `running` and `note` says so. Unlike the other endpoints, this one contains the user's idea, the final reports and refused commands.
 
 ## Agent status
 

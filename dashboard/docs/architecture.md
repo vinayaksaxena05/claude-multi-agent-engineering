@@ -69,7 +69,7 @@ The tests and `dashboard/fixtures/` are kept in the scaffold's repository and ar
 node --test "dashboard/*.test.mjs"
 ```
 
-All 144 passed on 2026-12-25 with Node 24.13.0 on Windows 11. On Linux 143 passed and one, about Windows paths, is skipped. The scaffold's CI workflow runs them on Linux. `node dashboard/box.live.mjs` checks the real box; it needs Docker and a set-up box, and works in every project.
+All 149 passed on 2026-12-25 with Node 24.13.0 on Windows 11. On Linux 148 passed and one, about Windows paths, is skipped. The scaffold's CI workflow runs them on Linux. `node dashboard/box.live.mjs` checks the real box; it needs Docker and a set-up box, and works in every project.
 
 `page.test.mjs` runs only the script between `//<pure>` and `//</pure>` in `index.html`. It also runs the whole page script against a stand-in browser, which finds errors at load. What the page looks like and what its buttons do has no automated test.
 
