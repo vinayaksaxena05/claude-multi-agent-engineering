@@ -28,6 +28,7 @@ The Orchestrator may delegate research, implementation, testing, review, securit
 
 ## Engineering controls
 
+- If `dashboard/README.md` is titled "Agent dashboard user guide", that folder is the scaffold's own tool, not project code: do not change, test, review or document it unless asked.
 - Inspect the actual repository before choosing tools, framework versions, or commands.
 - Never invent versions, test outcomes, market facts, citations, or security status.
 - Never claim a test passed unless it was actually run; report command, environment, and result.

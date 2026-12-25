@@ -120,9 +120,24 @@ Review the preview, then repeat without `--dry-run`. Validate the target with `p
 - A detailed operating contract at `.claude/agent-workflow/CLAUDE.md`, imported by a clearly marked block in the project's root `CLAUDE.md`.
 - Capability registry and optional plugin/skill guidance.
 - Architecture, security, documentation, decision and memory templates.
+- The [agent dashboard](#agent-dashboard) in `dashboard/`.
 - A safe installer that preserves unknown and locally modified files.
 
 The full inventory is documented in [the capability registry](capabilities/registry.json) and [agent usage matrix](capabilities/agent-usage-matrix.md).
+
+## Agent dashboard
+
+A page on your own computer that draws the agents as a factory floor: who is working, who failed, what they delivered and what it used. It can also run a whole project, from an idea to a release check, with your approval between the stages.
+
+```powershell
+node dashboard/server.mjs
+```
+
+- Watching needs only Node 24.2 or later. There are no packages to install.
+- Running projects also needs Docker Desktop and a one-time setup, because projects run only in a closed Docker box. They use your own Claude plan.
+- It was built and tried on Windows 11. Its automated tests also pass on Linux; the box has not been tried on macOS or Linux.
+
+See the [dashboard guide](dashboard/README.md) for setup, limits and removal, and its [security review](dashboard/docs/security-review.md).
 
 ## Workflow
 
@@ -169,11 +184,12 @@ Read [SECURITY.md](SECURITY.md) before reporting a vulnerability.
 
 ## Development and validation
 
-Requirements: Python 3.10+. No third-party Python package is required for validation or scaffold installation.
+Requirements: Python 3.10+, and Node 24.2+ for the dashboard tests. No third-party Python package is required for validation or scaffold installation.
 
 ```bash
 python -m unittest discover -s tests -v
 python scripts/validate_scaffold.py
+node --test "dashboard/*.test.mjs"
 ```
 
 Pull requests run the same checks through GitHub Actions. See [CONTRIBUTING.md](CONTRIBUTING.md).

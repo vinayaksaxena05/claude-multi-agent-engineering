@@ -12,6 +12,7 @@ Thanks for helping improve the Claude Multi-Agent Engineering Workflow.
 ## Development setup
 
 - Python 3.10 or newer
+- Node 24.2 or newer when changing `dashboard/`
 - Git
 - Claude Code CLI only when testing Claude Code integration or optional plugin installation
 
@@ -24,7 +25,10 @@ From the repository root:
 ```bash
 python -m unittest discover -s tests -v
 python scripts/validate_scaffold.py
+node --test "dashboard/*.test.mjs"
 ```
+
+After changing `dashboard/box/`, `box.mjs`, `runner.mjs` or the guard, also run `node dashboard/box.live.mjs`. It needs Docker and a set-up box.
 
 For installer changes, also run a dry-run against a temporary target:
 

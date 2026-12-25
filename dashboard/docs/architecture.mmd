@@ -1,0 +1,13 @@
+flowchart LR
+  T[Claude Code transcripts] -->|read only| R[reader.mjs]
+  A[.claude/agents file names] --> R
+  R --> S[server.mjs on 127.0.0.1]
+  S -->|JSON| P[index.html in the browser]
+  P -->|GET every 2 s| S
+  P -->|POST with key| S
+  S --> J[runner.mjs]
+  J -->|one stage at a time| C[claude -p in the box]
+  C -->|only way out| G[gate] --> N[Anthropic]
+  C --> B[.agent-work/box-records]
+  B -->|read only| R
+  J <--> K[.agent-work/projects]

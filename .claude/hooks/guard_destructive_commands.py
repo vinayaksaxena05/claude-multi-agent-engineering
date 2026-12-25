@@ -9,7 +9,7 @@ PATTERNS = [
     (r"\bgit\s+reset\s+--hard\b", "hard Git reset"),
     (r"\bgit\s+clean\s+-[a-zA-Z]*f", "Git clean with force"),
     (r"\bgit\s+push\b[^\n]*\s(?:-f|--force)(?:\s|$)", "force Git push"),
-    (r"\brm\s+-[^\n]*r[^\n]*f\b", "recursive forced delete"),
+    (r"\brm\s+-[^\nr]*r[^\n]*f\b", "recursive forced delete"),
     # Any recursive rm, forced or not, whatever the flag order or spelling. Plain `git rm -r` is recoverable.
     (r"(?<![-\w.])(?<!git )rm\b[^\n;|&]*\s-(?:[a-z]*r|-recursive\b)", "recursive delete"),
     (r"\bfind\b[^\n]*\s-(?:delete\b|(?:exec|ok)(?:dir)?\s+(?:\S*/)?rm\b)|\bxargs\b[^\n;|&]*\srm\b",
@@ -33,6 +33,10 @@ PATTERNS = [
     (r"\bnpm\s+publish\b|\btwine\s+upload\b", "package publication"),
 ]
 
+# Checking time grows with the square of the length (keep it so: no pattern with three open-ended parts), and Claude Code
+# runs the command anyway once the hook's time is up.
+MAX_LENGTH = 10_000
+
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -43,7 +47,8 @@ def main() -> int:
     command = tool_input.get("command") or tool_input.get("script") or ""
     if not isinstance(command, str) or not command:
         return 0
-    for pattern, label in PATTERNS:
+    checks = [("", "command too long to check")] if len(command) > MAX_LENGTH else PATTERNS
+    for pattern, label in checks:
         if re.search(pattern, command, flags=re.IGNORECASE):
             print(json.dumps({
                 "hookSpecificOutput": {
